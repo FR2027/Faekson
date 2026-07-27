@@ -72,15 +72,6 @@
             transform: scale(1.03);
         }
 
-        .brand-logo-text {
-            font-size: 3.8rem;
-            font-weight: 700;
-            background: linear-gradient(135deg, #ffffff 30%, #a5f3fc 70%, #c084fc 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            letter-spacing: -1px;
-        }
-
         .search-wrapper {
             width: 100%;
             background: rgba(255, 255, 255, 0.04);
@@ -251,6 +242,18 @@
     </main>
 
     <script>
+        const GITHUB_JSON_URL = 'https://raw.githubusercontent.com/FR2027/Faekson/refs/heads/main/data.json';
+        let searchData = [];
+
+        async function loadDatabase() {
+            try {
+                const response = await fetch(GITHUB_JSON_URL);
+                searchData = await response.json();
+            } catch (error) {
+                console.error('資料庫載入失敗：', error);
+            }
+        }
+
         function executeSearch() {
             const query = document.getElementById('searchInput').value.toLowerCase().trim();
             const resultsContainer = document.getElementById('results');
@@ -259,12 +262,13 @@
 
             if (!query) return;
 
-            const mockData = [
-                { title: "Faekson Official Documentation", snippet: "Explore the minimalist, glassmorphic custom search engine platform." },
-                { title: "Python & Neural Search Algorithms", snippet: "Learn how modern search engines index text and compute vector similarities." }
-            ];
-
-            const matches = mockData.filter(d => d.title.toLowerCase().includes(query) || d.snippet.toLowerCase().includes(query));
+            const matches = searchData.filter(item => {
+                const titleMatch = item.title ? item.title.toLowerCase().includes(query) : false;
+                const snippetMatch = item.snippet ? item.snippet.toLowerCase().includes(query) : false;
+                const tagMatch = item.tags ? item.tags.some(tag => tag.toLowerCase().includes(query)) : false;
+                
+                return titleMatch || snippetMatch || tagMatch;
+            });
 
             if (matches.length === 0) {
                 resultsContainer.innerHTML = '<p style="text-align:center; color:#64748b; padding:24px; font-size:0.9rem;">未找到相關搜尋結果</p>';
@@ -274,11 +278,15 @@
             matches.forEach(item => {
                 const card = document.createElement('div');
                 card.className = 'result-card';
-                card.innerHTML = `<a href="#">${item.title}</a><p>${item.snippet}</p>`;
+                card.innerHTML = `
+                    <a href="${item.url}" target="_blank">${item.title}</a>
+                    <p>${item.snippet}</p>
+                `;
                 resultsContainer.appendChild(card);
             });
         }
+
+        loadDatabase();
     </script>
 </body>
 </html>
-
