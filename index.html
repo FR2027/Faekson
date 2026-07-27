@@ -117,8 +117,8 @@
         </div>
       </form>
 
-      <!-- 動態分類列 -->
-      <div class="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar text-sm justify-start sm:justify-center" id="category-bar">
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar text-sm justify-center" id="category-bar">
+        <!-- 動態帶入分類按鈕，包含新加入網站的標籤 -->
       </div>
     </div>
 
@@ -154,39 +154,46 @@
       try {
         const res = await fetch('data.json');
         allData = await res.json();
-        renderCategoryButtons(); // 資料載入成功後，動態產生所有不重複的分類按鈕
+        renderCategoryBar(); // 載入資料後動態生成分類按鈕
       } catch (err) {
         document.getElementById('search-stats').innerText = '資料載入失敗';
       }
     }
 
-    // 自動從資料中搜集不重複的 Tags 並生成按鈕
-    function renderCategoryButtons() {
-      const categoryBar = document.getElementById('category-bar');
-      const tagMap = new Map();
-
+    // 自動抓取所有 400 筆資料中出現的標籤，生成分類按鈕列
+    function renderCategoryBar() {
+      const bar = document.getElementById('category-bar');
+      const tagSet = new Set();
+      
       allData.forEach(item => {
-        (item.tags || []).forEach(tag => {
-          if (tag) {
-            const lower = tag.trim().toLowerCase();
-            if (!tagMap.has(lower)) {
-              tagMap.set(lower, tag.trim());
-            }
-          }
-        });
+        if (item.tags && Array.isArray(item.tags)) {
+          item.tags.forEach(t => tagSet.add(t));
+        }
       });
 
-      const uniqueTags = Array.from(tagMap.values());
+      const tags = Array.from(tagSet);
 
-      let html = `
-        <button onclick="filterCategory('all', this)" class="cat-btn active px-4 py-1.5 rounded-full font-medium bg-blue-600 text-white shadow-md whitespace-nowrap transition">全部</button>
-      `;
+      // 預設常見順序優先，其餘自動補上
+      const priority = ['即時新聞', 'FR', 'ai', '程式', '遊戲', '免費'];
+      tags.sort((a, b) => {
+        const indexA = priority.indexOf(a);
+        const indexB = priority.indexOf(b);
+        if (indexA !== -1 && indexB !== -1) return indexA - indexB;
+        if (indexA !== -1) return -1;
+        if (indexB !== -1) return 1;
+        return a.localeCompare(b);
+      });
 
-      html += uniqueTags.map(tag => `
-        <button onclick="filterCategory('${tag}', this)" class="cat-btn px-4 py-1.5 rounded-full font-medium bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 text-slate-700 dark:text-white/80 whitespace-nowrap transition">${tag}</button>
-      `).join('');
+      bar.innerHTML = tags.map((tag, index) => {
+        const isActive = (currentCategory === 'all' && index === 0) || currentCategory === tag;
+        return `
+          <button onclick="filterCategory('${tag}')" class="cat-btn ${isActive ? 'active bg-blue-600 text-white shadow-md' : 'bg-black/5 dark:bg-white/10 text-slate-700 dark:text-white/80 hover:bg-black/10 dark:hover:bg-white/20'} px-4 py-1.5 rounded-full font-medium whitespace-nowrap transition">${tag}</button>
+        `;
+      }).join('');
 
-      categoryBar.innerHTML = html;
+      if (currentCategory === 'all' && tags.length > 0) {
+        currentCategory = tags[0];
+      }
     }
 
     function renderResults(list, searchTime = 0) {
@@ -340,7 +347,7 @@
 
       let filtered = allData;
 
-      if (currentCategory !== 'all') {
+      if (currentCategory && currentCategory !== 'all') {
         filtered = filtered.filter(item => 
           (item.tags || []).some(t => t.toLowerCase() === currentCategory.toLowerCase()) ||
           item.title.toLowerCase().includes(currentCategory.toLowerCase())
@@ -359,18 +366,16 @@
       renderResults(filtered, (endTime - startTime).toFixed(1));
     }
 
-    function filterCategory(cat, btnElem) {
+    function filterCategory(cat) {
       currentCategory = cat;
       
       document.querySelectorAll('.cat-btn').forEach(btn => {
         btn.classList.remove('bg-blue-600', 'text-white', 'shadow-md');
         btn.classList.add('bg-black/5', 'dark:bg-white/10', 'text-slate-700', 'dark:text-white/80');
       });
-
-      const targetBtn = btnElem || event?.target;
-      if (targetBtn) {
-        targetBtn.classList.remove('bg-black/5', 'dark:bg-white/10', 'text-slate-700', 'dark:text-white/80');
-        targetBtn.classList.add('bg-blue-600', 'text-white', 'shadow-md');
+      if (event && event.target) {
+        event.target.classList.remove('bg-black/5', 'dark:bg-white/10', 'text-slate-700', 'dark:text-white/80');
+        event.target.classList.add('bg-blue-600', 'text-white', 'shadow-md');
       }
 
       executeSearch();
@@ -380,7 +385,6 @@
       document.getElementById('search-input').value = '';
       document.getElementById('clear-btn').classList.add('hidden');
       document.getElementById('suggestions-box').classList.add('hidden');
-      currentCategory = 'all';
       isShowingBookmarks = false;
       document.getElementById('current-mode-label').innerText = '搜尋結果';
 
@@ -389,6 +393,7 @@
         if (index === 0) {
           btn.classList.remove('bg-black/5', 'dark:bg-white/10', 'text-slate-700', 'dark:text-white/80');
           btn.classList.add('bg-blue-600', 'text-white', 'shadow-md');
+          currentCategory = btn.innerText;
         } else {
           btn.classList.remove('bg-blue-600', 'text-white', 'shadow-md');
           btn.classList.add('bg-black/5', 'dark:bg-white/10', 'text-slate-700', 'dark:text-white/80');
