@@ -117,13 +117,8 @@
         </div>
       </form>
 
-      <div class="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar text-sm justify-center" id="category-bar">
-        <button onclick="filterCategory('即時新聞')" class="cat-btn active px-4 py-1.5 rounded-full font-medium bg-blue-600 text-white shadow-md whitespace-nowrap transition">即時新聞</button>
-        <button onclick="filterCategory('FR')" class="cat-btn px-4 py-1.5 rounded-full font-medium bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 text-slate-700 dark:text-white/80 whitespace-nowrap transition">FR 專區</button>
-        <button onclick="filterCategory('ai')" class="cat-btn px-4 py-1.5 rounded-full font-medium bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 text-slate-700 dark:text-white/80 whitespace-nowrap transition">AI 工具</button>
-        <button onclick="filterCategory('程式')" class="cat-btn px-4 py-1.5 rounded-full font-medium bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 text-slate-700 dark:text-white/80 whitespace-nowrap transition">開發設計</button>
-        <button onclick="filterCategory('遊戲')" class="cat-btn px-4 py-1.5 rounded-full font-medium bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 text-slate-700 dark:text-white/80 whitespace-nowrap transition">娛樂遊戲</button>
-        <button onclick="filterCategory('免費')" class="cat-btn px-4 py-1.5 rounded-full font-medium bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 text-slate-700 dark:text-white/80 whitespace-nowrap transition">免費資源</button>
+      <!-- 動態分類列 -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar text-sm justify-start sm:justify-center" id="category-bar">
       </div>
     </div>
 
@@ -159,9 +154,39 @@
       try {
         const res = await fetch('data.json');
         allData = await res.json();
+        renderCategoryButtons(); 
       } catch (err) {
         document.getElementById('search-stats').innerText = '資料載入失敗';
       }
+    }
+
+    // 自動從資料中搜集不重複的 Tags 並生成按鈕
+    function renderCategoryButtons() {
+      const categoryBar = document.getElementById('category-bar');
+      const tagMap = new Map();
+
+      allData.forEach(item => {
+        (item.tags || []).forEach(tag => {
+          if (tag) {
+            const lower = tag.trim().toLowerCase();
+            if (!tagMap.has(lower)) {
+              tagMap.set(lower, tag.trim());
+            }
+          }
+        });
+      });
+
+      const uniqueTags = Array.from(tagMap.values());
+
+      let html = `
+        <button onclick="filterCategory('all', this)" class="cat-btn active px-4 py-1.5 rounded-full font-medium bg-blue-600 text-white shadow-md whitespace-nowrap transition">全部</button>
+      `;
+
+      html += uniqueTags.map(tag => `
+        <button onclick="filterCategory('${tag}', this)" class="cat-btn px-4 py-1.5 rounded-full font-medium bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 text-slate-700 dark:text-white/80 whitespace-nowrap transition">${tag}</button>
+      `).join('');
+
+      categoryBar.innerHTML = html;
     }
 
     function renderResults(list, searchTime = 0) {
@@ -334,15 +359,24 @@
       renderResults(filtered, (endTime - startTime).toFixed(1));
     }
 
-    function filterCategory(cat) {
+    function filterCategory(cat, btnElem) {
       currentCategory = cat;
       
+      // 點擊分類時清空搜尋框文字，防止交集過濾導致 0 結果
+      document.getElementById('search-input').value = '';
+      document.getElementById('clear-btn').classList.add('hidden');
+      document.getElementById('suggestions-box').classList.add('hidden');
+
       document.querySelectorAll('.cat-btn').forEach(btn => {
         btn.classList.remove('bg-blue-600', 'text-white', 'shadow-md');
         btn.classList.add('bg-black/5', 'dark:bg-white/10', 'text-slate-700', 'dark:text-white/80');
       });
-      event.target.classList.remove('bg-black/5', 'dark:bg-white/10', 'text-slate-700', 'dark:text-white/80');
-      event.target.classList.add('bg-blue-600', 'text-white', 'shadow-md');
+
+      const targetBtn = btnElem || event?.target;
+      if (targetBtn) {
+        targetBtn.classList.remove('bg-black/5', 'dark:bg-white/10', 'text-slate-700', 'dark:text-white/80');
+        targetBtn.classList.add('bg-blue-600', 'text-white', 'shadow-md');
+      }
 
       executeSearch();
     }
@@ -355,9 +389,15 @@
       isShowingBookmarks = false;
       document.getElementById('current-mode-label').innerText = '搜尋結果';
 
-      document.querySelectorAll('.cat-btn').forEach(btn => {
-        btn.classList.remove('bg-blue-600', 'text-white', 'shadow-md');
-        btn.classList.add('bg-black/5', 'dark:bg-white/10', 'text-slate-700', 'dark:text-white/80');
+      const buttons = document.querySelectorAll('.cat-btn');
+      buttons.forEach((btn, index) => {
+        if (index === 0) {
+          btn.classList.remove('bg-black/5', 'dark:bg-white/10', 'text-slate-700', 'dark:text-white/80');
+          btn.classList.add('bg-blue-600', 'text-white', 'shadow-md');
+        } else {
+          btn.classList.remove('bg-blue-600', 'text-white', 'shadow-md');
+          btn.classList.add('bg-black/5', 'dark:bg-white/10', 'text-slate-700', 'dark:text-white/80');
+        }
       });
 
       document.getElementById('home-hero-zone').classList.remove('hidden');
@@ -368,6 +408,7 @@
 
     function clearSearch() {
       document.getElementById('search-input').value = '';
+      document.getElementById('clear-btn').classList.add('hidden');
       document.getElementById('suggestions-box').classList.add('hidden');
       executeSearch();
     }
