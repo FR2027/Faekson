@@ -62,7 +62,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       
       <button onclick="resetToHome()" class="flex items-center gap-2 group text-left focus:outline-none">
-        <img src="https://i.ibb.co/SwNmxG23/Background-Eraser-20260727-112845828.png" alt="Faekson Logo" class="h-8 w-auto object-contain dark:invert-0 invert" />
+        <img src="https://i.ibb.co/BSqfDsH/Background-Eraser-20260727-175238594.png" alt="Faekson Logo" class="h-8 w-auto object-contain dark:invert-0 invert" />
       </button>
 
       <div class="flex items-center gap-3">
@@ -84,7 +84,7 @@
 
     <div id="home-hero-zone" class="flex flex-col items-center justify-center py-6 transition-all duration-300">
       <div class="cursor-pointer mb-2 transform hover:scale-105 transition duration-300" onclick="resetToHome()">
-        <img src="https://i.ibb.co/SwNmxG23/Background-Eraser-20260727-112845828.png" alt="Faekson Logo" class="w-64 sm:w-80 h-auto object-contain dark:invert-0 invert" />
+        <img src="https://i.ibb.co/BSqfDsH/Background-Eraser-20260727-175238594.png" alt="Faekson Logo" class="w-64 sm:w-80 h-auto object-contain dark:invert-0 invert" />
       </div>
     </div>
 
@@ -99,7 +99,7 @@
             id="search-input"
             oninput="handleTyping()"
             onfocus="handleTyping()"
-            placeholder="搜尋網頁或輸入網址..." 
+            placeholder="搜尋網頁或關鍵字詞..." 
             autocomplete="off"
             class="w-full bg-transparent border-none outline-none text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-white/40 text-base px-2"
           />
@@ -140,7 +140,7 @@
   </main>
 
   <footer class="mt-auto border-t border-black/10 dark:border-white/10 py-6 text-center text-xs text-slate-400 dark:text-white/40">
-    <p>© 2027 FR Technology & Faekson Search. All rights reserved.</p>
+    <p>© 2027 FR科技公司 Faekson搜尋引擎 著作權所有 禁止盜版</p>
   </footer>
 
   <div id="toast" class="fixed bottom-6 right-6 transform translate-y-20 opacity-0 bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-sm font-medium transition-all duration-300 pointer-events-none z-50">
@@ -157,7 +157,7 @@
     async function init() {
       updateBookmarkBadge();
       try {
-        // 加入時間戳記避免 API 快取問題
+        
         const fetchUrl = 'https://raw.githubusercontent.com/FR2027/Faekson/refs/heads/main/data.json?v=' + new Date().getTime();
         const res = await fetch(fetchUrl);
         if (!res.ok) throw new Error('HTTP 錯誤: ' + res.status);
@@ -315,7 +315,7 @@
       const startTime = performance.now();
       const query = document.getElementById('search-input').value.trim().toLowerCase();
 
-      // 只有在完全無關鍵字、無分類且未開啟收藏時，才回歸首頁
+
       if (!query && currentCategory === 'all' && !isShowingBookmarks) {
         resetToHome();
         return;
@@ -472,7 +472,6 @@
       }
     }
 
-    // 監聽 DOM 載入，確保 init 順利執行
     document.addEventListener('DOMContentLoaded', () => {
       init();
     });
