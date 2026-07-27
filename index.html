@@ -118,12 +118,12 @@
       </form>
 
       <div class="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar text-sm justify-center" id="category-bar">
-        <button onclick="filterCategory('即時新聞')" class="cat-btn active px-4 py-1.5 rounded-full font-medium bg-blue-600 text-white shadow-md whitespace-nowrap transition">即時新聞</button>
-        <button onclick="filterCategory('FR')" class="cat-btn px-4 py-1.5 rounded-full font-medium bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 text-slate-700 dark:text-white/80 whitespace-nowrap transition">FR 專區</button>
-        <button onclick="filterCategory('ai')" class="cat-btn px-4 py-1.5 rounded-full font-medium bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 text-slate-700 dark:text-white/80 whitespace-nowrap transition">AI 工具</button>
-        <button onclick="filterCategory('程式')" class="cat-btn px-4 py-1.5 rounded-full font-medium bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 text-slate-700 dark:text-white/80 whitespace-nowrap transition">開發設計</button>
-        <button onclick="filterCategory('遊戲')" class="cat-btn px-4 py-1.5 rounded-full font-medium bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 text-slate-700 dark:text-white/80 whitespace-nowrap transition">娛樂遊戲</button>
-        <button onclick="filterCategory('免費')" class="cat-btn px-4 py-1.5 rounded-full font-medium bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 text-slate-700 dark:text-white/80 whitespace-nowrap transition">免費資源</button>
+        <button onclick="filterCategory('即時新聞', event)" class="cat-btn px-4 py-1.5 rounded-full font-medium bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 text-slate-700 dark:text-white/80 whitespace-nowrap transition">即時新聞</button>
+        <button onclick="filterCategory('FR', event)" class="cat-btn px-4 py-1.5 rounded-full font-medium bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 text-slate-700 dark:text-white/80 whitespace-nowrap transition">FR 專區</button>
+        <button onclick="filterCategory('ai', event)" class="cat-btn px-4 py-1.5 rounded-full font-medium bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 text-slate-700 dark:text-white/80 whitespace-nowrap transition">AI 工具</button>
+        <button onclick="filterCategory('程式', event)" class="cat-btn px-4 py-1.5 rounded-full font-medium bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 text-slate-700 dark:text-white/80 whitespace-nowrap transition">開發設計</button>
+        <button onclick="filterCategory('遊戲', event)" class="cat-btn px-4 py-1.5 rounded-full font-medium bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 text-slate-700 dark:text-white/80 whitespace-nowrap transition">娛樂遊戲</button>
+        <button onclick="filterCategory('免費', event)" class="cat-btn px-4 py-1.5 rounded-full font-medium bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 text-slate-700 dark:text-white/80 whitespace-nowrap transition">免費資源</button>
       </div>
     </div>
 
@@ -157,12 +157,16 @@
     async function init() {
       updateBookmarkBadge();
       try {
-        const res = await fetch('https://raw.githubusercontent.com/FR2027/Faekson/refs/heads/main/data.json');
+        // 加入時間戳記避免 API 快取問題
+        const fetchUrl = 'https://raw.githubusercontent.com/FR2027/Faekson/refs/heads/main/data.json?v=' + new Date().getTime();
+        const res = await fetch(fetchUrl);
         if (!res.ok) throw new Error('HTTP 錯誤: ' + res.status);
         allData = await res.json();
+        console.log('數據載入成功，共 ' + allData.length + ' 筆資料');
       } catch (err) {
         console.error('載入數據失敗:', err);
-        document.getElementById('search-stats').innerText = '資料載入失敗（請確認 GitHub 連結與 JSON 格式）';
+        const stats = document.getElementById('search-stats');
+        if (stats) stats.innerText = '資料載入失敗（請確認 GitHub 連結與 JSON 格式）';
       }
     }
 
@@ -170,7 +174,9 @@
       const container = document.getElementById('results-container');
       const stats = document.getElementById('search-stats');
 
-      stats.innerText = `找到 ${list.length} 個相關結果 ${searchTime ? `(${searchTime} 毫秒)` : ''}`;
+      if (stats) {
+        stats.innerText = `找到 ${list.length} 個相關結果 ${searchTime ? `(${searchTime} 毫秒)` : ''}`;
+      }
 
       if (list.length === 0) {
         container.innerHTML = `
@@ -255,7 +261,7 @@
 
       const matchedTitles = allData
         .filter(item => 
-          (item.title && item.title.toLowerCase().includes(query)) || 
+          (item.title && String(item.title).toLowerCase().includes(query)) || 
           (item.tags || []).some(t => String(t).toLowerCase().includes(query))
         )
         .slice(0, 5);
@@ -271,7 +277,7 @@
           <div onclick="selectSuggestion('${safeTitle}')" class="px-4 py-2.5 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer flex items-center justify-between transition text-sm text-slate-800 dark:text-white/90">
             <div class="flex items-center gap-3">
               <i class="fa-solid fa-magnifying-glass text-xs text-slate-400 dark:text-white/40"></i>
-              <span>${item.title}</span>
+              <span>${item.title || ''}</span>
             </div>
             <i class="fa-solid fa-arrow-up-left text-xs text-slate-400 dark:text-white/30"></i>
           </div>
@@ -309,6 +315,7 @@
       const startTime = performance.now();
       const query = document.getElementById('search-input').value.trim().toLowerCase();
 
+      // 只有在完全無關鍵字、無分類且未開啟收藏時，才回歸首頁
       if (!query && currentCategory === 'all' && !isShowingBookmarks) {
         resetToHome();
         return;
@@ -325,14 +332,15 @@
       if (currentCategory !== 'all') {
         filtered = filtered.filter(item => 
           (item.tags || []).some(t => String(t).toLowerCase() === currentCategory.toLowerCase()) ||
-          (item.title && item.title.toLowerCase().includes(currentCategory.toLowerCase()))
+          (item.title && String(item.title).toLowerCase().includes(currentCategory.toLowerCase()))
         );
       }
 
       if (query) {
         filtered = filtered.filter(item => 
-          (item.title && item.title.toLowerCase().includes(query)) ||
-          (item.snippet && item.snippet.toLowerCase().includes(query)) ||
+          (item.title && String(item.title).toLowerCase().includes(query)) ||
+          (item.snippet && String(item.snippet).toLowerCase().includes(query)) ||
+          (item.description && String(item.description).toLowerCase().includes(query)) ||
           (item.tags || []).some(t => String(t).toLowerCase().includes(query))
         );
       }
@@ -341,18 +349,22 @@
       renderResults(filtered, (endTime - startTime).toFixed(1));
     }
 
-    function filterCategory(cat) {
-      currentCategory = cat;
+    function filterCategory(cat, e) {
+      if (currentCategory === cat) {
+        // 二次點擊取消篩選
+        currentCategory = 'all';
+      } else {
+        currentCategory = cat;
+      }
       
       document.querySelectorAll('.cat-btn').forEach(btn => {
         btn.classList.remove('bg-blue-600', 'text-white', 'shadow-md');
         btn.classList.add('bg-black/5', 'dark:bg-white/10', 'text-slate-700', 'dark:text-white/80');
       });
       
-      const targetBtn = event ? (event.currentTarget || event.target) : null;
-      if (targetBtn && targetBtn.classList.contains('cat-btn')) {
-        targetBtn.classList.remove('bg-black/5', 'dark:bg-white/10', 'text-slate-700', 'dark:text-white/80');
-        targetBtn.classList.add('bg-blue-600', 'text-white', 'shadow-md');
+      if (currentCategory !== 'all' && e && e.currentTarget) {
+        e.currentTarget.classList.remove('bg-black/5', 'dark:bg-white/10', 'text-slate-700', 'dark:text-white/80');
+        e.currentTarget.classList.add('bg-blue-600', 'text-white', 'shadow-md');
       }
 
       executeSearch();
@@ -407,7 +419,8 @@
     }
 
     function updateBookmarkBadge() {
-      document.getElementById('bookmark-count-badge').innerText = bookmarks.length;
+      const badge = document.getElementById('bookmark-count-badge');
+      if (badge) badge.innerText = bookmarks.length;
     }
 
     function toggleBookmarksView() {
@@ -416,16 +429,16 @@
 
       if (isShowingBookmarks) {
         switchToSearchMode();
-        label.innerText = '我的收藏清單';
+        if (label) label.innerText = '我的收藏清單';
         renderResults(bookmarks);
         showToast('切換至我的收藏');
       } else {
-        label.innerText = '搜尋結果';
+        if (label) label.innerText = '搜尋結果';
         executeSearch();
       }
     }
 
-    function copyUrl(url) {
+        function copyUrl(url) {
       if (!url) return;
       navigator.clipboard.writeText(url).then(() => {
         showToast('網址已複製到剪貼簿！');
@@ -435,15 +448,15 @@
     function showToast(msg) {
       const toast = document.getElementById('toast');
       const toastMsg = document.getElementById('toast-msg');
-      toastMsg.innerText = msg;
-
-      toast.classList.remove('translate-y-20', 'opacity-0');
-      setTimeout(() => {
-        toast.classList.add('translate-y-20', 'opacity-0');
-      }, 2000);
+      if (toast && toastMsg) {
+        toastMsg.innerText = msg;
+        toast.classList.remove('translate-y-20', 'opacity-0');
+        setTimeout(() => {
+          toast.classList.add('translate-y-20', 'opacity-0');
+        }, 2000);
+      }
     }
 
-    /* 深色/淺色模式切換邏輯 */
     function toggleDarkMode() {
       const html = document.documentElement;
       const icon = document.getElementById('theme-icon');
@@ -459,7 +472,10 @@
       }
     }
 
-    init();
+    // 監聽 DOM 載入，確保 init 順利執行
+    document.addEventListener('DOMContentLoaded', () => {
+      init();
+    });
   </script>
 </body>
 </html>
