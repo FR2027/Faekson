@@ -4,9 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Faekson Search</title>
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- FontAwesome 圖示庫 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script>
     tailwind.config = {
@@ -45,11 +43,9 @@
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-200">
 
-  <!-- 頂部導航列 (Header) -->
-  <header class="sticky top-0 z-50 glass-effect border-b border-slate-200 dark:border-slate-800 transition-all">
+  <header id="app-header" class="sticky top-0 z-50 glass-effect border-b border-slate-200 dark:border-slate-800 transition-all duration-300">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       
-      <!-- Logo（點擊帶回首頁） -->
       <button onclick="resetToHome()" class="flex items-center gap-3 group text-left focus:outline-none">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-400 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-brand-500/30 group-hover:scale-105 transition-transform">
           F
@@ -60,16 +56,13 @@
         </div>
       </button>
 
-      <!-- 右側工具區 -->
       <div class="flex items-center gap-3">
-        <!-- 收藏夾切換按鈕 -->
         <button onclick="toggleBookmarksView()" id="bookmark-toggle-btn" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
           <i class="fa-solid fa-bookmark text-amber-500"></i>
           <span class="hidden sm:inline">我的收藏</span>
           <span id="bookmark-count-badge" class="bg-brand-500 text-white text-xs px-1.5 py-0.5 rounded-full font-bold">0</span>
         </button>
 
-        <!-- 深色 / 淺色模式切換 -->
         <button onclick="toggleDarkMode()" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
           <i id="theme-icon" class="fa-solid fa-moon text-lg"></i>
         </button>
@@ -77,12 +70,19 @@
     </div>
   </header>
 
-  <!-- 主要內容區域 -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col gap-6">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col gap-6 justify-center transition-all duration-300" id="main-layout">
 
-    <!-- 搜尋與篩選控制中心 -->
+    <div id="home-hero-zone" class="flex flex-col items-center justify-center py-10 transition-all duration-300">
+      <div class="w-20 h-20 rounded-3xl bg-gradient-to-tr from-brand-600 to-indigo-400 flex items-center justify-center text-white font-black text-4xl shadow-2xl shadow-brand-500/40 mb-4 hover:scale-105 transition-transform cursor-pointer" onclick="resetToHome()">
+        F
+      </div>
+      <h1 class="text-4xl sm:text-5xl font-black tracking-tight bg-gradient-to-r from-brand-600 via-indigo-500 to-purple-500 bg-clip-text text-transparent">
+        Faekson Search
+      </h1>
+      <p class="text-sm text-slate-400 mt-2 font-medium tracking-wide">網頁精選與個人知識檢索系統</p>
+    </div>
+
     <div class="flex flex-col gap-4">
-      <!-- 搜尋輸入框 -->
       <div class="relative group">
         <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-brand-500 transition">
           <i class="fa-solid fa-magnifying-glass text-lg"></i>
@@ -92,15 +92,14 @@
           id="search-input"
           oninput="handleSearch()"
           placeholder="搜尋 150+ 個網站、標籤或關鍵字... (例如: AI, Python, 遊戲)" 
-          class="w-full pl-11 pr-10 py-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm focus:shadow-md focus:border-brand-500 dark:focus:border-brand-500 focus:outline-none text-slate-900 dark:text-slate-100 placeholder-slate-400 transition text-base"
+          class="w-full pl-11 pr-10 py-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-md focus:shadow-xl focus:border-brand-500 dark:focus:border-brand-500 focus:outline-none text-slate-900 dark:text-slate-100 placeholder-slate-400 transition text-base"
         />
         <button id="clear-btn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
           <i class="fa-solid fa-circle-xmark text-lg"></i>
         </button>
       </div>
 
-      <!-- 分類標籤快速篩選 -->
-      <div class="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar text-sm" id="category-bar">
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar text-sm justify-center" id="category-bar">
         <button onclick="filterCategory('all')" class="cat-btn active px-3.5 py-1.5 rounded-xl font-medium bg-brand-600 text-white shadow-sm whitespace-nowrap transition">全部</button>
         <button onclick="filterCategory('FR')" class="cat-btn px-3.5 py-1.5 rounded-xl font-medium bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 whitespace-nowrap transition">FR 專區</button>
         <button onclick="filterCategory('ai')" class="cat-btn px-3.5 py-1.5 rounded-xl font-medium bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 whitespace-nowrap transition">AI 工具</button>
@@ -110,50 +109,43 @@
       </div>
     </div>
 
-    <!-- 搜尋狀態資訊列 -->
-    <div class="flex items-center justify-between text-xs text-slate-400 px-1">
-      <span id="search-stats">正在載入資料庫...</span>
-      <span id="current-mode-label" class="font-medium text-slate-500">全部結果</span>
-    </div>
+    <div id="results-wrapper" class="hidden flex-col gap-4">
+      <div class="flex items-center justify-between text-xs text-slate-400 px-1">
+        <span id="search-stats">正在載入數據...</span>
+        <span id="current-mode-label" class="font-medium text-slate-500">搜尋結果</span>
+      </div>
 
-    <!-- 搜尋結果展示區 -->
-    <div id="results-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <!-- 動態由 JavaScript 渲染區域 -->
+      <div id="results-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      </div>
     </div>
 
   </main>
 
-  <!-- 頁尾 (Footer) -->
   <footer class="mt-auto border-t border-slate-200 dark:border-slate-800 py-6 text-center text-xs text-slate-400">
     <p>© 2027 FR Technology & Faekson Search. All rights reserved.</p>
   </footer>
 
-  <!-- Toast 通知提示框 -->
   <div id="toast" class="fixed bottom-6 right-6 transform translate-y-20 opacity-0 bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-sm font-medium transition-all duration-300 pointer-events-none z-50">
     <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
     <span id="toast-msg">操作成功</span>
   </div>
 
-  <!-- JavaScript 核心邏輯 -->
   <script>
     let allData = [];
     let bookmarks = JSON.parse(localStorage.getItem('faekson_bookmarks')) || [];
     let currentCategory = 'all';
     let isShowingBookmarks = false;
 
-    // 初始化載入資料
     async function init() {
       updateBookmarkBadge();
       try {
         const res = await fetch('data.json');
         allData = await res.json();
-        renderResults(allData);
       } catch (err) {
-        document.getElementById('search-stats').innerText = '資料載入失敗，請檢查 data.json 檔案是否存在';
+        document.getElementById('search-stats').innerText = '資料載入失敗';
       }
     }
 
-    // 渲染搜尋結果
     function renderResults(list, searchTime = 0) {
       const container = document.getElementById('results-container');
       const stats = document.getElementById('search-stats');
@@ -183,11 +175,9 @@
                 </a>
                 
                 <div class="flex items-center gap-1">
-                  <!-- 複製連結 -->
                   <button onclick="copyUrl('${item.url}')" title="複製連結" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                     <i class="fa-regular fa-copy text-sm"></i>
                   </button>
-                  <!-- 收藏按鈕 -->
                   <button onclick="toggleBookmark(${item.id})" title="加入/取消收藏" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                     <i class="fa-${isBookmarked ? 'solid' : 'regular'} fa-star text-sm ${isBookmarked ? 'text-amber-400' : ''}"></i>
                   </button>
@@ -213,7 +203,13 @@
       }).join('');
     }
 
-    // 即時搜尋邏輯
+    function switchToSearchMode() {
+      document.getElementById('home-hero-zone').classList.add('hidden');
+      document.getElementById('main-layout').classList.remove('justify-center');
+      document.getElementById('results-wrapper').classList.remove('hidden');
+      document.getElementById('results-wrapper').classList.add('flex');
+    }
+
     function handleSearch() {
       const startTime = performance.now();
       const query = document.getElementById('search-input').value.trim().toLowerCase();
@@ -221,13 +217,19 @@
 
       clearBtn.classList.toggle('hidden', query === '');
 
+      if (!query && currentCategory === 'all' && !isShowingBookmarks) {
+        resetToHome();
+        return;
+      }
+
+      switchToSearchMode();
+
       if (isShowingBookmarks) {
-        toggleBookmarksView(); // 搜尋時自動切回全部搜尋模式
+        toggleBookmarksView();
       }
 
       let filtered = allData;
 
-      // 分類過濾
       if (currentCategory !== 'all') {
         filtered = filtered.filter(item => 
           item.tags.some(t => t.toLowerCase() === currentCategory.toLowerCase()) ||
@@ -235,7 +237,6 @@
         );
       }
 
-      // 關鍵字過濾
       if (query) {
         filtered = filtered.filter(item => 
           item.title.toLowerCase().includes(query) ||
@@ -248,17 +249,14 @@
       renderResults(filtered, (endTime - startTime).toFixed(1));
     }
 
-    // 點擊標籤搜尋
     function searchTag(tag) {
       document.getElementById('search-input').value = tag;
       handleSearch();
     }
 
-    // 切換分類
     function filterCategory(cat) {
       currentCategory = cat;
       
-      // 更新按鈕樣式
       document.querySelectorAll('.cat-btn').forEach(btn => {
         btn.classList.remove('bg-brand-600', 'text-white', 'shadow-sm');
         btn.classList.add('bg-slate-200', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
@@ -266,31 +264,41 @@
       event.target.classList.remove('bg-slate-200', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
       event.target.classList.add('bg-brand-600', 'text-white', 'shadow-sm');
 
-      handleSearch();
+      if (cat === 'all' && !document.getElementById('search-input').value.trim()) {
+        resetToHome();
+      } else {
+        handleSearch();
+      }
     }
 
-    // 重置帶回首頁
     function resetToHome() {
       document.getElementById('search-input').value = '';
+      document.getElementById('clear-btn').classList.add('hidden');
       currentCategory = 'all';
       isShowingBookmarks = false;
-      document.getElementById('current-mode-label').innerText = '全部結果';
-      
-      // 重置分類按鈕
+      document.getElementById('current-mode-label').innerText = '搜尋結果';
+
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.classList.remove('bg-brand-600', 'text-white', 'shadow-sm');
+        btn.classList.add('bg-slate-200', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+      });
       const firstCatBtn = document.querySelector('.cat-btn');
-      if (firstCatBtn) firstCatBtn.click();
-      
-      handleSearch();
-      showToast('已返回首頁');
+      if (firstCatBtn) {
+        firstCatBtn.classList.remove('bg-slate-200', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+        firstCatBtn.classList.add('bg-brand-600', 'text-white', 'shadow-sm');
+      }
+
+      document.getElementById('home-hero-zone').classList.remove('hidden');
+      document.getElementById('main-layout').classList.add('justify-center');
+      document.getElementById('results-wrapper').classList.add('hidden');
+      document.getElementById('results-wrapper').classList.remove('flex');
     }
 
-    // 清空搜尋輸入
     function clearSearch() {
       document.getElementById('search-input').value = '';
       handleSearch();
     }
 
-    // 收藏夾邏輯
     function toggleBookmark(id) {
       const index = bookmarks.findIndex(b => b.id === id);
       const targetItem = allData.find(item => item.id === id);
@@ -322,23 +330,22 @@
       const label = document.getElementById('current-mode-label');
 
       if (isShowingBookmarks) {
+        switchToSearchMode();
         label.innerText = '我的收藏清單';
         renderResults(bookmarks);
         showToast('切換至我的收藏');
       } else {
-        label.innerText = '全部結果';
+        label.innerText = '搜尋結果';
         handleSearch();
       }
     }
 
-    // 複製連結功能
     function copyUrl(url) {
       navigator.clipboard.writeText(url).then(() => {
         showToast('網址已複製到剪貼簿！');
       });
     }
 
-    // Toast 彈窗提示
     function showToast(msg) {
       const toast = document.getElementById('toast');
       const toastMsg = document.getElementById('toast-msg');
@@ -350,7 +357,6 @@
       }, 2000);
     }
 
-    // 切換夜間模式
     function toggleDarkMode() {
       const html = document.documentElement;
       const icon = document.getElementById('theme-icon');
@@ -364,7 +370,6 @@
       }
     }
 
-    // 啟動頁面
     init();
   </script>
 </body>
