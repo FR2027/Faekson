@@ -14,9 +14,9 @@
           colors: {
             brand: {
               50: '#eef2ff',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
             }
           }
         }
@@ -24,95 +24,87 @@
     }
   </script>
   <style>
-    .glass-effect {
-      background: rgba(255, 255, 255, 0.7);
-      backdrop-filter: blur(12px);
+    body {
+      background: linear-gradient(180deg, #0e172a 0%, #170d2b 50%, #0d0714 100%);
+      color: #f8fafc;
+      min-height: 100vh;
     }
-    .dark .glass-effect {
-      background: rgba(15, 23, 42, 0.75);
+    .glass-effect {
+      background: rgba(15, 23, 42, 0.6);
       backdrop-filter: blur(12px);
     }
     .custom-scrollbar::-webkit-scrollbar {
       width: 6px;
     }
     .custom-scrollbar::-webkit-scrollbar-thumb {
-      background-color: rgba(156, 163, 175, 0.3);
+      background-color: rgba(255, 255, 255, 0.2);
       border-radius: 3px;
     }
   </style>
 </head>
-<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-200">
+<body class="flex flex-col font-sans transition-colors duration-200 min-h-screen">
 
-  <header id="app-header" class="sticky top-0 z-50 glass-effect border-b border-slate-200 dark:border-slate-800 transition-all duration-300">
+  <header id="app-header" class="sticky top-0 z-50 glass-effect border-b border-white/10 transition-all duration-300">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       
-      <button onclick="resetToHome()" class="flex items-center gap-3 group text-left focus:outline-none">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-400 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-brand-500/30 group-hover:scale-105 transition-transform">
-          F
-        </div>
-        <div>
-          <span class="text-xl font-bold bg-gradient-to-r from-brand-600 to-indigo-400 bg-clip-text text-transparent">Faekson</span>
-          <span class="text-xs block text-slate-400 font-medium tracking-wider -mt-1">SEARCH ENGINE</span>
-        </div>
+      <button onclick="resetToHome()" class="flex items-center gap-2 group text-left focus:outline-none">
+        <img src="https://i.ibb.co/SwNmxG23/Background-Eraser-20260727-112845828.png" alt="Faekson Logo" class="h-8 w-auto object-contain" />
       </button>
 
       <div class="flex items-center gap-3">
-        <button onclick="toggleBookmarksView()" id="bookmark-toggle-btn" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          <i class="fa-solid fa-bookmark text-amber-500"></i>
+        <button onclick="toggleBookmarksView()" id="bookmark-toggle-btn" class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-medium bg-white/10 hover:bg-white/20 border border-white/10 transition">
+          <i class="fa-solid fa-bookmark text-amber-400"></i>
           <span class="hidden sm:inline">我的收藏</span>
-          <span id="bookmark-count-badge" class="bg-brand-500 text-white text-xs px-1.5 py-0.5 rounded-full font-bold">0</span>
-        </button>
-
-        <button onclick="toggleDarkMode()" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          <i id="theme-icon" class="fa-solid fa-moon text-lg"></i>
+          <span id="bookmark-count-badge" class="bg-blue-600 text-white text-xs px-1.5 py-0.5 rounded-full font-bold">0</span>
         </button>
       </div>
     </div>
   </header>
 
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col gap-6 justify-center transition-all duration-300" id="main-layout">
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-10 flex flex-col gap-6 justify-center transition-all duration-300" id="main-layout">
 
-    <div id="home-hero-zone" class="flex flex-col items-center justify-center py-10 transition-all duration-300">
-      <div class="w-20 h-20 rounded-3xl bg-gradient-to-tr from-brand-600 to-indigo-400 flex items-center justify-center text-white font-black text-4xl shadow-2xl shadow-brand-500/40 mb-4 hover:scale-105 transition-transform cursor-pointer" onclick="resetToHome()">
-        F
+    <div id="home-hero-zone" class="flex flex-col items-center justify-center py-6 transition-all duration-300">
+      <div class="cursor-pointer mb-2 transform hover:scale-105 transition duration-300" onclick="resetToHome()">
+        <img src="https://i.ibb.co/SwNmxG23/Background-Eraser-20260727-112845828.png" alt="Faekson Logo" class="w-64 sm:w-80 h-auto object-contain" />
       </div>
-      <h1 class="text-4xl sm:text-5xl font-black tracking-tight bg-gradient-to-r from-brand-600 via-indigo-500 to-purple-500 bg-clip-text text-transparent">
-        Faekson Search
-      </h1>
-      <p class="text-sm text-slate-400 mt-2 font-medium tracking-wide">網頁精選與個人知識檢索系統</p>
     </div>
 
-    <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-5">
       <div class="relative group">
-        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-brand-500 transition">
-          <i class="fa-solid fa-magnifying-glass text-lg"></i>
+        <div class="w-full bg-[#3b2a68]/40 backdrop-blur-md border border-white/15 rounded-full p-1.5 flex items-center shadow-2xl focus-within:border-blue-500 transition">
+          <div class="pl-4 pr-2 text-white/50">
+            <i class="fa-solid fa-magnifying-glass text-lg"></i>
+          </div>
+          <input 
+            type="text" 
+            id="search-input"
+            oninput="handleSearch()"
+            placeholder="搜尋網頁或輸入網址..." 
+            class="w-full bg-transparent border-none outline-none text-white placeholder-white/40 text-base px-2"
+          />
+          <button id="clear-btn" onclick="clearSearch()" class="hidden pr-3 text-white/50 hover:text-white">
+            <i class="fa-solid fa-circle-xmark text-lg"></i>
+          </button>
+          <button onclick="handleSearch()" class="bg-gradient-to-r from-blue-600 to-blue-500 text-white font-medium px-6 py-3 rounded-full hover:brightness-110 shadow-lg shrink-0 transition">
+            搜尋
+          </button>
         </div>
-        <input 
-          type="text" 
-          id="search-input"
-          oninput="handleSearch()"
-          placeholder="搜尋 150+ 個網站、標籤或關鍵字... (例如: AI, Python, 遊戲)" 
-          class="w-full pl-11 pr-10 py-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-md focus:shadow-xl focus:border-brand-500 dark:focus:border-brand-500 focus:outline-none text-slate-900 dark:text-slate-100 placeholder-slate-400 transition text-base"
-        />
-        <button id="clear-btn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-          <i class="fa-solid fa-circle-xmark text-lg"></i>
-        </button>
       </div>
 
       <div class="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar text-sm justify-center" id="category-bar">
-        <button onclick="filterCategory('即時新聞')" class="cat-btn active px-3.5 py-1.5 rounded-xl font-medium bg-brand-600 text-white shadow-sm whitespace-nowrap transition">即時新聞</button>
-        <button onclick="filterCategory('FR')" class="cat-btn px-3.5 py-1.5 rounded-xl font-medium bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 whitespace-nowrap transition">FR 專區</button>
-        <button onclick="filterCategory('ai')" class="cat-btn px-3.5 py-1.5 rounded-xl font-medium bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 whitespace-nowrap transition">AI 工具</button>
-        <button onclick="filterCategory('程式')" class="cat-btn px-3.5 py-1.5 rounded-xl font-medium bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 whitespace-nowrap transition">開發設計</button>
-        <button onclick="filterCategory('遊戲')" class="cat-btn px-3.5 py-1.5 rounded-xl font-medium bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 whitespace-nowrap transition">娛樂遊戲</button>
-        <button onclick="filterCategory('免費')" class="cat-btn px-3.5 py-1.5 rounded-xl font-medium bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 whitespace-nowrap transition">免費資源</button>
+        <button onclick="filterCategory('即時新聞')" class="cat-btn active px-4 py-1.5 rounded-full font-medium bg-blue-600 text-white shadow-md whitespace-nowrap transition">即時新聞</button>
+        <button onclick="filterCategory('FR')" class="cat-btn px-4 py-1.5 rounded-full font-medium bg-white/10 hover:bg-white/20 text-white/80 whitespace-nowrap transition">FR 專區</button>
+        <button onclick="filterCategory('ai')" class="cat-btn px-4 py-1.5 rounded-full font-medium bg-white/10 hover:bg-white/20 text-white/80 whitespace-nowrap transition">AI 工具</button>
+        <button onclick="filterCategory('程式')" class="cat-btn px-4 py-1.5 rounded-full font-medium bg-white/10 hover:bg-white/20 text-white/80 whitespace-nowrap transition">開發設計</button>
+        <button onclick="filterCategory('遊戲')" class="cat-btn px-4 py-1.5 rounded-full font-medium bg-white/10 hover:bg-white/20 text-white/80 whitespace-nowrap transition">娛樂遊戲</button>
+        <button onclick="filterCategory('免費')" class="cat-btn px-4 py-1.5 rounded-full font-medium bg-white/10 hover:bg-white/20 text-white/80 whitespace-nowrap transition">免費資源</button>
       </div>
     </div>
 
-    <div id="results-wrapper" class="hidden flex-col gap-4">
-      <div class="flex items-center justify-between text-xs text-slate-400 px-1">
+    <div id="results-wrapper" class="hidden flex-col gap-4 mt-4">
+      <div class="flex items-center justify-between text-xs text-white/50 px-1">
         <span id="search-stats">正在載入數據...</span>
-        <span id="current-mode-label" class="font-medium text-slate-500">搜尋結果</span>
+        <span id="current-mode-label" class="font-medium text-white/60">搜尋結果</span>
       </div>
 
       <div id="results-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -121,12 +113,12 @@
 
   </main>
 
-  <footer class="mt-auto border-t border-slate-200 dark:border-slate-800 py-6 text-center text-xs text-slate-400">
+  <footer class="mt-auto border-t border-white/10 py-6 text-center text-xs text-white/40">
     <p>© 2027 FR Technology & Faekson Search. All rights reserved.</p>
   </footer>
 
-  <div id="toast" class="fixed bottom-6 right-6 transform translate-y-20 opacity-0 bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-sm font-medium transition-all duration-300 pointer-events-none z-50">
-    <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+  <div id="toast" class="fixed bottom-6 right-6 transform translate-y-20 opacity-0 bg-white text-slate-900 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-sm font-medium transition-all duration-300 pointer-events-none z-50">
+    <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-500"></i>
     <span id="toast-msg">操作成功</span>
   </div>
 
@@ -154,7 +146,7 @@
 
       if (list.length === 0) {
         container.innerHTML = `
-          <div class="col-span-full py-12 text-center text-slate-400">
+          <div class="col-span-full py-12 text-center text-white/40">
             <i class="fa-solid fa-folder-open text-4xl mb-3 block opacity-50"></i>
             <p class="text-base font-medium">未找到符合條件的網站</p>
             <p class="text-xs mt-1">請嘗試換個關鍵字或切換分類標籤</p>
@@ -168,41 +160,41 @@
         const imageUrl = item.image || item.img || item.cover;
 
         return `
-          <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-5 hover:border-brand-500/50 dark:hover:border-brand-500/50 hover:shadow-lg transition flex flex-col justify-between group">
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-5 hover:border-blue-500/50 hover:bg-white/10 transition flex flex-col justify-between group">
             <div>
               ${imageUrl ? `
-                <div class="w-full h-40 mb-3 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800">
+                <div class="w-full h-40 mb-3 rounded-xl overflow-hidden bg-black/30">
                   <img src="${imageUrl}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.style.display='none'" />
                 </div>
               ` : ''}
 
               <div class="flex items-start justify-between gap-2 mb-2">
-                <a href="${item.url}" target="_blank" class="font-bold text-slate-900 dark:text-slate-100 group-hover:text-brand-500 transition line-clamp-1 flex items-center gap-2">
+                <a href="${item.url}" target="_blank" class="font-bold text-white group-hover:text-blue-400 transition line-clamp-1 flex items-center gap-2">
                   ${item.title}
                   <i class="fa-solid fa-arrow-up-right-from-square text-xs opacity-0 group-hover:opacity-100 transition"></i>
                 </a>
                 
                 <div class="flex items-center gap-1">
-                  <button onclick="copyUrl('${item.url}')" title="複製連結" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                  <button onclick="copyUrl('${item.url}')" title="複製連結" class="p-1.5 rounded-lg text-white/40 hover:text-white hover:bg-white/10 transition">
                     <i class="fa-regular fa-copy text-sm"></i>
                   </button>
-                  <button onclick="toggleBookmark(${item.id})" title="加入/取消收藏" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                  <button onclick="toggleBookmark(${item.id})" title="加入/取消收藏" class="p-1.5 rounded-lg text-white/40 hover:bg-white/10 transition">
                     <i class="fa-${isBookmarked ? 'solid' : 'regular'} fa-star text-sm ${isBookmarked ? 'text-amber-400' : ''}"></i>
                   </button>
                 </div>
               </div>
 
-              <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed mb-4">${item.snippet}</p>
+              <p class="text-xs text-white/60 line-clamp-2 leading-relaxed mb-4">${item.snippet}</p>
             </div>
 
             <div>
               <div class="flex flex-wrap gap-1.5 mb-3">
                 ${(item.tags || []).map(tag => `
-                  <span onclick="searchTag('${tag}')" class="cursor-pointer text-[11px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-brand-50 dark:hover:bg-brand-900/30 hover:text-brand-600 dark:hover:text-brand-400 transition">#${tag}</span>
+                  <span onclick="searchTag('${tag}')" class="cursor-pointer text-[11px] px-2 py-0.5 rounded-md bg-white/10 text-white/70 hover:bg-blue-600/30 hover:text-blue-300 transition">#${tag}</span>
                 `).join('')}
               </div>
 
-              <a href="${item.url}" target="_blank" class="text-[11px] font-mono text-slate-400 truncate block hover:underline">
+              <a href="${item.url}" target="_blank" class="text-[11px] font-mono text-white/40 truncate block hover:underline">
                 ${item.url}
               </a>
             </div>
@@ -266,11 +258,11 @@
       currentCategory = cat;
       
       document.querySelectorAll('.cat-btn').forEach(btn => {
-        btn.classList.remove('bg-brand-600', 'text-white', 'shadow-sm');
-        btn.classList.add('bg-slate-200', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+        btn.classList.remove('bg-blue-600', 'text-white', 'shadow-md');
+        btn.classList.add('bg-white/10', 'text-white/80');
       });
-      event.target.classList.remove('bg-slate-200', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
-      event.target.classList.add('bg-brand-600', 'text-white', 'shadow-sm');
+      event.target.classList.remove('bg-white/10', 'text-white/80');
+      event.target.classList.add('bg-blue-600', 'text-white', 'shadow-md');
 
       handleSearch();
     }
@@ -283,8 +275,8 @@
       document.getElementById('current-mode-label').innerText = '搜尋結果';
 
       document.querySelectorAll('.cat-btn').forEach(btn => {
-        btn.classList.remove('bg-brand-600', 'text-white', 'shadow-sm');
-        btn.classList.add('bg-slate-200', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+        btn.classList.remove('bg-blue-600', 'text-white', 'shadow-md');
+        btn.classList.add('bg-white/10', 'text-white/80');
       });
 
       document.getElementById('home-hero-zone').classList.remove('hidden');
@@ -354,19 +346,6 @@
       setTimeout(() => {
         toast.classList.add('translate-y-20', 'opacity-0');
       }, 2000);
-    }
-
-    function toggleDarkMode() {
-      const html = document.documentElement;
-      const icon = document.getElementById('theme-icon');
-      
-      if (html.classList.contains('dark')) {
-        html.classList.remove('dark');
-        icon.className = 'fa-solid fa-sun text-lg text-amber-500';
-      } else {
-        html.classList.add('dark');
-        icon.className = 'fa-solid fa-moon text-lg';
-      }
     }
 
     init();
